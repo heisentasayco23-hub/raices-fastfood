@@ -62,3 +62,39 @@ export const crearPedidoSchema = z.object({
 });
 
 export type CrearPedidoInput = z.infer<typeof crearPedidoSchema>;
+
+// ========== RESERVA ==========
+export const crearReservaSchema = z.object({
+  nombre: z
+    .string()
+    .min(1, 'El nombre es obligatorio')
+    .min(3, 'El nombre debe tener al menos 3 caracteres')
+    .max(100, 'El nombre es demasiado largo'),
+  email: z
+    .string()
+    .min(1, 'El email es obligatorio')
+    .email('Formato de email inválido'),
+  telefono: z
+    .string()
+    .min(1, 'El teléfono es obligatorio')
+    .min(9, 'El teléfono debe tener al menos 9 caracteres')
+    .max(20, 'El teléfono es demasiado largo'),
+  fecha: z
+    .string()
+    .min(1, 'La fecha es obligatoria')
+    .regex(/^\d{4}-\d{2}-\d{2}$/, 'Formato de fecha inválido (YYYY-MM-DD)'),
+  hora: z
+    .string()
+    .min(1, 'La hora es obligatoria')
+    .regex(/^\d{2}:\d{2}$/, 'Formato de hora inválido (HH:MM)'),
+  personas: z
+    .number()
+    .int()
+    .min(4, 'El mínimo de personas es 4')
+    .max(25, 'El máximo de personas es 25'),
+  notas: z.string().optional(),
+  esEventoPrivado: z.boolean().optional(),
+  tipoEvento: z.string().optional(),
+});
+
+export type CrearReservaInput = z.infer<typeof crearReservaSchema>;
