@@ -1,0 +1,318 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// =====================================================
+// USUARIOS
+// =====================================================
+model Usuario {
+  id              String    @id @default(cuid())
+  nombre          String
+  email           String    @unique
+  telefono        String?
+  password        String
+  rol             String    @default("cliente") // cliente | admin
+  activo          Boolean   @default(true)
+  emailVerificado Boolean   @default(false)
+  fechaNacimiento DateTime?
+  fechaRegistro   DateTime  @default(now())
+  ultimoAcceso    DateTime?
+
+  direcciones    Direccion[]
+  pedidos        Pedido[]
+  reservas       Reserva[]
+  calificaciones Calificacion[]
+  favoritos      Favorito[]
+
+  @@index([email])
+  @@map("usuarios")
+}
+
+// =====================================================
+// DIRECCIONES DEL USUARIO
+// =====================================================
+model Direccion {
+  id         String   @id @default(cuid())
+  usuarioId  String
+  usuario    Usuario  @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+  etiqueta   String   @default("Casa") // Casa | Trabajo | Otro
+  direccion  String
+  referencia String?
+  latitud    Float?
+  longitud   Float?
+  esPrincipal Boolean @default(false)
+  fechaCreacion DateTime @default(now())
+
+  @@index([usuarioId])
+  @@map("direcciones")
+}
+
+// =====================================================
+// CATEGORÍAS
+// =====================================================
+model Categoria {
+  id          String  @id @default(cuid())
+  nombre      String  @unique
+  slug        String  @unique
+  descripcion String?
+  icono       String?
+  imagen      String?
+  orden       Int     @default(0)
+  activo      Boolean @default(true)
+
+  productos Producto[]
+
+  @@index([slug])
+  @@map("categorias")
+}
+
+// =====================================================
+// PRODUCTOS
+// =====================================================
+model Producto {
+  id                  String   @id @default(cuid())
+  nombre              String
+  descripcion         String
+  precio              Decimal  @db.Decimal(10, 2)
+  precioPromocional   Decimal? @db.Decimal(10, 2)
+  imagen              String?
+  categoriaId         String
+  categoria           Categoria @relation(fields: [categoriaId], references: [id])
+  disponible          Boolean  @default(true)
+  destacado           Boolean  @default(false)
+  ingredientes        String[] // array de ingredientes
+  alergenos           String[] // array de alérgenos
+  tiempoPreparacion   Int?     // en minutos
+  nivelPicante        Int      @default(0) // 0 = nada, 5 = muy picante
+  orden               Int      @default(0)
+  fechaCreacion       DateTime @default(now())
+  fechaActualizacion  DateTime @updatedAt
+
+  detallesPedido DetallePedido[]
+  calificaciones Calificacion[]
+  favoritos      Favorito[]
+  ofertasDelDia  OfertaDelDia[]
+
+  @@index([categoriaId])
+  @@index([disponible])
+  @@index([destacado])
+  @@map("productos")
+}
+
+// =====================================================
+// MESAS DEL LOCAL
+// =====================================================
+model Mesa {
+  id          String   @id @default(cuid())
+  numero      String   @unique
+  zona        String   @default("Salón Principal") // Salón Principal | Terraza | Barra | Zona Familiar
+  capacidad   Int
+  disponible  Boolean  @default(true)
+  descripcion String?
+
+  reservas Reserva[]
+
+  @@map("mesas")
+}
+
+// =====================================================
+// PEDIDOS
+// =====================================================
+model Pedido {
+  id             String    @id @default(cuid())
+  codigo         String    @unique // Código visible tipo "RZ-001"
+  usuarioId      String
+  usuario        Usuario   @relation(fields: [usuarioId], references: [id])
+  tipo           String    // delivery | llevar | mesa
+  estado         String    @default("pendiente") // pendiente | confirmado | en_preparacion | listo | en_camino | entregado | cancelado
+  subtotal       Decimal   @db.Decimal(10, 2)
+  costoDelivery  Decimal   @default(0) @db.Decimal(10, 2)
+  descuento      Decimal   @default(0) @db.Decimal(10, 2)
+  total          Decimal   @db.Decimal(10, 2)
+  direccion      String?
+  referencia     String?
+  mesa           String?
+  notas          String?
+  metodoPago     String    // efectivo | yape | transferencia
+  codigoPromo    String?
+  fechaPedido    DateTime  @default(now())
+  fechaEntrega   DateTime?
+  tiempoEstimado Int?      // minutos
+
+  detalles      DetallePedido[]
+  calificaciones Calificacion[]
+
+  @@index([usuarioId])
+  @@index([estado])
+  @@index([fechaPedido])
+  @@map("pedidos")
+}
+
+// =====================================================
+// DETALLE DE PEDIDOS
+// =====================================================
+model DetallePedido {
+  id             String   @id @default(cuid())
+  pedidoId       String
+  pedido         Pedido   @relation(fields: [pedidoId], references: [id], onDelete: Cascade)
+  productoId     String
+  producto       Producto @relation(fields: [productoId], references: [id])
+  nombreProducto String   // guardamos el nombre por si el producto se borra después
+  cantidad       Int
+  precioUnitario Decimal  @db.Decimal(10, 2)
+  subtotal       Decimal  @db.Decimal(10, 2)
+  notas          String?
+
+  @@index([pedidoId])
+  @@map("detalle_pedidos")
+}
+
+// =====================================================
+// RESERVAS
+// =====================================================
+model Reserva {
+  id              String   @id @default(cuid())
+  codigo          String   @unique
+  usuarioId       String
+  usuario         Usuario  @relation(fields: [usuarioId], references: [id])
+  mesaId          String?
+  mesa            Mesa?    @relation(fields: [mesaId], references: [id])
+  nombre          String
+  email           String
+  telefono        String
+  fecha           DateTime
+  hora            String
+  personas        Int
+  estado          String   @default("pendiente") // pendiente | confirmada | cancelada | completada | no_asistio
+  notas           String?
+  esEventoPrivado Boolean  @default(false)
+  tipoEvento      String?  // cumpleaños | corporativo | familiar | otro
+  fechaCreacion   DateTime @default(now())
+  fechaAprobacion DateTime?
+  aprobadoPor     String?  // ID del admin
+
+  @@index([usuarioId])
+  @@index([fecha])
+  @@index([estado])
+  @@map("reservas")
+}
+
+// =====================================================
+// PROMOCIONES
+// =====================================================
+model Promocion {
+  id                  String    @id @default(cuid())
+  titulo              String
+  descripcion         String
+  tipo                String    // descuento_porcentaje | precio_especial | 2x1 | combo
+  descuentoPorcentaje Int?
+  precioEspecial      Decimal?  @db.Decimal(10, 2)
+  imagen              String?
+  fechaInicio         DateTime
+  fechaFin            DateTime
+  activa              Boolean   @default(true)
+  fechaCreacion       DateTime  @default(now())
+
+  @@index([activa])
+  @@map("promociones")
+}
+
+// =====================================================
+// CÓDIGOS PROMOCIONALES
+// =====================================================
+model CodigoPromocional {
+  id                  String    @id @default(cuid())
+  codigo              String    @unique
+  descripcion         String?
+  descuentoPorcentaje Int?
+  descuentoMonto      Decimal?  @db.Decimal(10, 2)
+  montoMinimo         Decimal?  @db.Decimal(10, 2)
+  usosMaximos         Int?
+  usosActuales        Int       @default(0)
+  fechaInicio         DateTime
+  fechaFin            DateTime
+  activo              Boolean   @default(true)
+  creadoPor           String    // ID del admin que lo creó
+  fechaCreacion       DateTime  @default(now())
+
+  @@index([codigo])
+  @@index([activo])
+  @@map("codigos_promocionales")
+}
+
+// =====================================================
+// OFERTAS DEL DÍA
+// =====================================================
+model OfertaDelDia {
+  id                 String   @id @default(cuid())
+  productoId         String
+  producto           Producto @relation(fields: [productoId], references: [id], onDelete: Cascade)
+  diaSemana          Int      // 0=Domingo, 1=Lunes, ..., 6=Sábado
+  precioEspecial     Decimal  @db.Decimal(10, 2)
+  descripcion        String?
+  activo             Boolean  @default(true)
+  fechaCreacion      DateTime @default(now())
+
+  @@index([diaSemana])
+  @@index([activo])
+  @@map("ofertas_del_dia")
+}
+
+// =====================================================
+// FAVORITOS
+// =====================================================
+model Favorito {
+  id         String   @id @default(cuid())
+  usuarioId  String
+  usuario    Usuario  @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+  productoId String
+  producto   Producto @relation(fields: [productoId], references: [id], onDelete: Cascade)
+  fecha      DateTime @default(now())
+
+  @@unique([usuarioId, productoId])
+  @@index([usuarioId])
+  @@map("favoritos")
+}
+
+// =====================================================
+// CALIFICACIONES
+// =====================================================
+model Calificacion {
+  id         String   @id @default(cuid())
+  usuarioId  String
+  usuario    Usuario  @relation(fields: [usuarioId], references: [id])
+  productoId String
+  producto   Producto @relation(fields: [productoId], references: [id], onDelete: Cascade)
+  pedidoId   String?
+  pedido     Pedido?  @relation(fields: [pedidoId], references: [id])
+  puntuacion Int      // 1 a 5
+  comentario String?
+  fecha      DateTime @default(now())
+
+  @@unique([usuarioId, productoId])
+  @@index([productoId])
+  @@map("calificaciones")
+}
+
+// =====================================================
+// NOTIFICACIONES
+// =====================================================
+model Notificacion {
+  id        String   @id @default(cuid())
+  usuarioId String
+  titulo    String
+  mensaje   String
+  tipo      String   // pedido | reserva | promocion | sistema
+  leida     Boolean  @default(false)
+  url       String?
+  fecha     DateTime @default(now())
+
+  @@index([usuarioId])
+  @@index([leida])
+  @@map("notificaciones")
+}
