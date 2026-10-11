@@ -1,0 +1,62 @@
+@import "tailwindcss";
+
+@theme {
+  /* Paleta oficial de Raíces */
+  --color-rojo: #CB1311;
+  --color-naranja: #E47321;
+  --color-marron: #704427;
+  --color-crema: #FFE8AA;
+
+  /* Derivados */
+  --color-marron-oscuro: #3E2614;
+  --color-naranja-oscuro: #B85812;
+  --color-rojo-oscuro: #9A0E0C;
+
+  /* Tipografías */
+  --font-titulo: "Georgia", serif;
+  --font-cuerpo: "Inter", system-ui, sans-serif;
+}
+
+body {
+  font-family: var(--font-cuerpo);
+  background-color: var(--color-crema);
+  color: var(--color-marron-oscuro);
+}
+
+h1, h2, h3, h4 {
+  font-family: var(--font-titulo);
+}
+
+/* Patrón decorativo de llamas */
+.bg-flame-pattern {
+  background-image: radial-gradient(
+    circle at center,
+    rgba(228, 115, 33, 0.12) 1px,
+    transparent 2px
+  );
+  background-size: 32px 32px;
+}
+
+/* Scrollbar personalizada */
+::-webkit-scrollbar {
+  width: 10px;
+}
+::-webkit-scrollbar-track {
+  background: var(--color-crema);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--color-naranja);
+  border-radius: 10px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--color-rojo);
+}
+
+/* Ocultar scrollbar manteniendo funcionalidad */
+.scrollbar-hide {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.scrollbar-hide::-webkit-scrollbar {
+  display: none;
+}
