@@ -2,6 +2,8 @@ import express from 'express';
 import cors from 'cors';
 import dotenv from 'dotenv';
 import authRoutes from './routes/auth.routes.js';
+import categoriaRoutes from './routes/categoria.routes.js';
+import productoRoutes from './routes/producto.routes.js';
 import { errorHandler, notFoundHandler } from './middleware/error.middleware.js';
 
 dotenv.config();
@@ -28,8 +30,10 @@ app.get('/api/health', (_req, res) => {
   res.json({ status: 'ok', service: 'raices-api' });
 });
 
-// Rutas
+// Rutas de la API
 app.use('/api/auth', authRoutes);
+app.use('/api/categorias', categoriaRoutes);
+app.use('/api/productos', productoRoutes);
 
 // Manejo de errores (SIEMPRE al final)
 app.use(notFoundHandler);
