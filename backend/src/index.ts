@@ -4,6 +4,7 @@ import dotenv from 'dotenv';
 import authRoutes from './routes/auth.routes.js';
 import categoriaRoutes from './routes/categoria.routes.js';
 import productoRoutes from './routes/producto.routes.js';
+import pedidoRoutes from './routes/pedido.routes.js';
 import { errorHandler, notFoundHandler } from './middleware/error.middleware.js';
 
 dotenv.config();
@@ -34,6 +35,7 @@ app.get('/api/health', (_req, res) => {
 app.use('/api/auth', authRoutes);
 app.use('/api/categorias', categoriaRoutes);
 app.use('/api/productos', productoRoutes);
+app.use('/api/pedidos', pedidoRoutes);
 
 // Manejo de errores (SIEMPRE al final)
 app.use(notFoundHandler);

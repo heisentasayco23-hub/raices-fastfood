@@ -38,3 +38,27 @@ export const registroSchema = z.object({
 });
 
 export type RegistroInput = z.infer<typeof registroSchema>;
+
+// ========== PEDIDO ==========
+export const itemPedidoSchema = z.object({
+  productoId: z.string().min(1, 'El ID del producto es obligatorio'),
+  cantidad: z.number().int().min(1, 'La cantidad debe ser al menos 1'),
+  notas: z.string().optional(),
+});
+
+export const crearPedidoSchema = z.object({
+  tipo: z.enum(['delivery', 'llevar', 'mesa'], {
+    message: 'Tipo de pedido inválido',
+  }),
+  items: z.array(itemPedidoSchema).min(1, 'El pedido debe tener al menos 1 producto'),
+  direccion: z.string().optional(),
+  referencia: z.string().optional(),
+  mesa: z.string().optional(),
+  notas: z.string().optional(),
+  metodoPago: z.enum(['efectivo', 'yape', 'transferencia'], {
+    message: 'Método de pago inválido',
+  }),
+  codigoPromo: z.string().optional(),
+});
+
+export type CrearPedidoInput = z.infer<typeof crearPedidoSchema>;
