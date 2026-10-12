@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import { AdminController } from '../controllers/admin.controller.js';
+import { PromocionController } from '../controllers/promocion.controller.js';
 import {
   verificarToken,
   verificarAdmin,
@@ -34,5 +35,12 @@ router.patch(
 // Usuarios
 router.get('/usuarios', AdminController.listarUsuarios);
 router.patch('/usuarios/:id/activo', AdminController.toggleActivoUsuario);
+
+// Promociones
+router.get('/promociones', PromocionController.listarTodas);
+router.post('/promociones', PromocionController.crear);
+router.put('/promociones/:id', PromocionController.actualizar);
+router.delete('/promociones/:id', PromocionController.eliminar);
+router.patch('/promociones/:id/activa', PromocionController.toggleActiva);
 
 export default router;

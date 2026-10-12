@@ -2,8 +2,12 @@ import express from 'express';
 import cors from 'cors';
 import dotenv from 'dotenv';
 import authRoutes from './routes/auth.routes.js';
+import usuarioRoutes from './routes/usuario.routes.js';
 import categoriaRoutes from './routes/categoria.routes.js';
 import productoRoutes from './routes/producto.routes.js';
+import promocionRoutes from './routes/promocion.routes.js';
+import mesaRoutes from './routes/mesa.routes.js';
+import calificacionRoutes from './routes/calificacion.routes.js';
 import pedidoRoutes from './routes/pedido.routes.js';
 import reservaRoutes from './routes/reserva.routes.js';
 import adminRoutes from './routes/admin.routes.js';
@@ -35,8 +39,12 @@ app.get('/api/health', (_req, res) => {
 
 // Rutas de la API
 app.use('/api/auth', authRoutes);
+app.use('/api/usuarios', usuarioRoutes);
 app.use('/api/categorias', categoriaRoutes);
 app.use('/api/productos', productoRoutes);
+app.use('/api/promociones', promocionRoutes);
+app.use('/api/mesas', mesaRoutes);
+app.use('/api/calificaciones', calificacionRoutes);
 app.use('/api/pedidos', pedidoRoutes);
 app.use('/api/reservas', reservaRoutes);
 app.use('/api/admin', adminRoutes);

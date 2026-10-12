@@ -22,14 +22,12 @@
   "author": "Heisen Tasayco",
   "license": "ISC",
   "dependencies": {
-    "@prisma/adapter-pg": "^7.10.0",
     "@prisma/client": "^6.19.3",
     "bcrypt": "^6.0.0",
     "cors": "^2.8.5",
     "dotenv": "^17.0.0",
     "express": "^5.0.0",
     "jsonwebtoken": "^9.0.3",
-    "pg": "^8.23.1",
     "zod": "^4.6.6"
   },
   "devDependencies": {
