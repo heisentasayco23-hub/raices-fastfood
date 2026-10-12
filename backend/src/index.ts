@@ -6,6 +6,7 @@ import categoriaRoutes from './routes/categoria.routes.js';
 import productoRoutes from './routes/producto.routes.js';
 import pedidoRoutes from './routes/pedido.routes.js';
 import reservaRoutes from './routes/reserva.routes.js';
+import adminRoutes from './routes/admin.routes.js';
 import { errorHandler, notFoundHandler } from './middleware/error.middleware.js';
 
 dotenv.config();
@@ -38,6 +39,7 @@ app.use('/api/categorias', categoriaRoutes);
 app.use('/api/productos', productoRoutes);
 app.use('/api/pedidos', pedidoRoutes);
 app.use('/api/reservas', reservaRoutes);
+app.use('/api/admin', adminRoutes);
 
 // Manejo de errores (SIEMPRE al final)
 app.use(notFoundHandler);

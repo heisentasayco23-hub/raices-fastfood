@@ -1,8 +1,7 @@
 import bcrypt from 'bcrypt';
 import { PrismaClient } from '@prisma/client';
 import { firmarToken } from '../utils/jwt.js';
-
-const prisma = new PrismaClient();
+import { prisma } from '../config/prisma.js';
 
 interface RegistroData {
   nombre: string;
