@@ -17,6 +17,37 @@
   --font-cuerpo: "Inter", system-ui, sans-serif;
 }
 
+/* ============================================= */
+/* COMPATIBILIDAD: bg-gradient-to-* (Tailwind v3 → v4) */
+/* ============================================= */
+@utility bg-gradient-to-r {
+  background-image: linear-gradient(to right, var(--tw-gradient-stops));
+}
+@utility bg-gradient-to-l {
+  background-image: linear-gradient(to left, var(--tw-gradient-stops));
+}
+@utility bg-gradient-to-t {
+  background-image: linear-gradient(to top, var(--tw-gradient-stops));
+}
+@utility bg-gradient-to-b {
+  background-image: linear-gradient(to bottom, var(--tw-gradient-stops));
+}
+@utility bg-gradient-to-br {
+  background-image: linear-gradient(to bottom right, var(--tw-gradient-stops));
+}
+@utility bg-gradient-to-bl {
+  background-image: linear-gradient(to bottom left, var(--tw-gradient-stops));
+}
+@utility bg-gradient-to-tr {
+  background-image: linear-gradient(to top right, var(--tw-gradient-stops));
+}
+@utility bg-gradient-to-tl {
+  background-image: linear-gradient(to top left, var(--tw-gradient-stops));
+}
+
+/* ============================================= */
+/* BASE */
+/* ============================================= */
 body {
   font-family: var(--font-cuerpo);
   background-color: var(--color-crema);

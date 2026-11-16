@@ -316,3 +316,16 @@ model Notificacion {
   @@index([leida])
   @@map("notificaciones")
 }
+
+model PasswordReset {
+  id        String   @id @default(cuid())
+  usuarioId String
+  usuario   Usuario  @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+  token     String   @unique
+  expira    DateTime
+  usado     Boolean  @default(false)
+  fecha     DateTime @default(now())
+
+  @@index([token])
+  @@map("password_resets")
+}

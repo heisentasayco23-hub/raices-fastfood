@@ -1,0 +1,17 @@
+export const RUTAS = {
+  inicio: '/',
+  menu: '/menu',
+  nosotros: '/nosotros',
+  reservas: '/reservas',
+  contacto: '/contacto',
+  login: '/login',
+  registro: '/registro',
+  miPerfil: '/mi-perfil',
+  checkout: '/checkout',
+  admin: '/admin',
+  adminProductos: '/admin/productos',
+  adminPedidos: '/admin/pedidos',
+  adminReservas: '/admin/reservas',
+  adminUsuarios: '/admin/usuarios',
+  adminPromociones: '/admin/promociones',
+} as const;
