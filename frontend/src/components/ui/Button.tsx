@@ -5,6 +5,7 @@ interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: 'primary' | 'secondary' | 'outline' | 'danger' | 'ghost' | 'cream';
   size?: 'sm' | 'md' | 'lg';
   isLoading?: boolean;
+  cargando?: boolean;
   fullWidth?: boolean;
   iconoIzquierda?: ReactNode;
   iconoDerecha?: ReactNode;
@@ -17,6 +18,7 @@ const Button = forwardRef<HTMLButtonElement, ButtonProps>(
       variant = 'primary',
       size = 'md',
       isLoading = false,
+      cargando = false,
       fullWidth = false,
       className = '',
       disabled,
@@ -26,6 +28,8 @@ const Button = forwardRef<HTMLButtonElement, ButtonProps>(
     },
     ref
   ) => {
+    const loading = isLoading || cargando;
+
     const baseStyles =
       'inline-flex items-center justify-center font-medium rounded-lg transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed';
 
@@ -50,16 +54,16 @@ const Button = forwardRef<HTMLButtonElement, ButtonProps>(
         className={`${baseStyles} ${variants[variant]} ${sizes[size]} ${
           fullWidth ? 'w-full' : ''
         } ${className}`}
-        disabled={disabled || isLoading}
+        disabled={disabled || loading}
         {...props}
       >
-        {isLoading ? (
+        {loading ? (
           <Loader2 className="mr-2 h-4 w-4 animate-spin" />
         ) : (
           iconoIzquierda && <span className="mr-2">{iconoIzquierda}</span>
         )}
         {children}
-        {!isLoading && iconoDerecha && <span className="ml-2">{iconoDerecha}</span>}
+        {!loading && iconoDerecha && <span className="ml-2">{iconoDerecha}</span>}
       </button>
     );
   }

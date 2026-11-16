@@ -68,15 +68,28 @@ export default function AdminProductos() {
       ]);
       setProductos(prods);
       setCategorias(cats);
-    } catch (err) {
+    } catch {
       toast.error('Error al cargar productos');
     } finally {
       setCargando(false);
     }
   };
 
+  // SOLUCIÓN REACT 19: Envolver la llamada asíncrona dentro del useEffect
   useEffect(() => {
-    cargar();
+    let isMounted = true;
+
+    const initCargar = async () => {
+      if (isMounted) {
+        await cargar();
+      }
+    };
+
+    initCargar();
+
+    return () => {
+      isMounted = false;
+    };
   }, []);
 
   const abrirCrear = () => {
@@ -121,7 +134,7 @@ export default function AdminProductos() {
         nombre: form.nombre.trim(),
         descripcion: form.descripcion.trim(),
         precio: Number(form.precio),
-        imagen: form.imagen.trim() || null,
+        imagen: form.imagen.trim() || undefined,
         categoriaId: form.categoriaId,
         disponible: form.disponible,
         destacado: form.destacado,
@@ -130,7 +143,7 @@ export default function AdminProductos() {
           .map((s) => s.trim())
           .filter(Boolean),
         alergenos: [],
-        tiempoPreparacion: Number(form.tiempoPreparacion) || null,
+        tiempoPreparacion: Number(form.tiempoPreparacion) || undefined,
         nivelPicante: Number(form.nivelPicante) || 0,
         orden: 0,
       };
@@ -144,7 +157,7 @@ export default function AdminProductos() {
       }
       setModalAbierto(false);
       await cargar();
-    } catch (err) {
+    } catch {
       toast.error('Error al guardar producto');
     } finally {
       setGuardando(false);
@@ -159,7 +172,7 @@ export default function AdminProductos() {
       await adminService.eliminarProducto(id);
       toast.success('Producto eliminado');
       await cargar();
-    } catch (err) {
+    } catch {
       toast.error('Error al eliminar');
     }
   };
@@ -168,7 +181,7 @@ export default function AdminProductos() {
     try {
       await adminService.toggleDisponibilidadProducto(id);
       await cargar();
-    } catch (err) {
+    } catch {
       toast.error('Error al actualizar disponibilidad');
     }
   };
