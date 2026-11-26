@@ -1,7 +1,7 @@
 import { useEffect, useState, useMemo } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { Search, ShoppingBag, Plus, Minus, Flame } from 'lucide-react';
+import { Search, ShoppingBag, Plus, Flame } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { productoService } from '../services/productoService';
 import { categoriaService } from '../services/categoriaService';

@@ -8,7 +8,8 @@ import toast from 'react-hot-toast';
 import Button from '../ui/Button';
 import Input from '../ui/Input';
 import MapaMesas from './MapaMesas';
-import { MESAS_MOCK } from '../../data/mesasMock';
+// CORRECCIÓN: 3 niveles arriba para llegar a src/data
+import { MESAS_MOCK } from './data/mesasMock';
 import { reservaService } from '../../services/reservaService';
 import { RESERVAS } from '../../utils/constantes';
 
@@ -18,17 +19,26 @@ interface AxiosErrorResponse {
   response?: { data?: { error?: string } };
 }
 
+// CORRECCIÓN: Tipado estricto para evitar el uso de 'any'
+interface ReservaExitosaData {
+  fecha: string;
+  hora: string;
+  personas: number;
+  metodoPago: string;
+  nombre: string;
+  monto: number;
+}
+
 interface FormularioReservaProps {
   usuario: { nombre: string; email: string; telefono?: string } | null;
   isAuthenticated: boolean;
-  onExito: (datos: { fecha: string; hora: string; personas: number; metodoPago: string }) => void;
-  onIrALogin: () => void;
+  onExito: (datos: ReservaExitosaData) => void;
 }
 
-export default function FormularioReserva({ usuario, isAuthenticated, onExito, onIrALogin }: FormularioReservaProps) {
+export default function FormularioReserva({ usuario, onExito }: FormularioReservaProps) {
   const [paso, setPaso] = useState(1);
 
-  // Paso 1
+  // Paso 1: Datos
   const [nombre, setNombre] = useState(usuario?.nombre || '');
   const [email, setEmail] = useState(usuario?.email || '');
   const [telefono, setTelefono] = useState(usuario?.telefono || '');
@@ -36,13 +46,13 @@ export default function FormularioReserva({ usuario, isAuthenticated, onExito, o
   const [tipoEvento, setTipoEvento] = useState('');
   const [notas, setNotas] = useState('');
 
-  // Paso 2
+  // Paso 2: Visita
   const [fecha, setFecha] = useState('');
   const [hora, setHora] = useState('19:00');
   const [personas, setPersonas] = useState(4);
   const [mesaSeleccionada, setMesaSeleccionada] = useState<string | null>(null);
 
-  // Paso 3
+  // Paso 3: Pago
   const [metodoPago, setMetodoPago] = useState<MetodoPagoType>('yape');
   const [aceptaTerminos, setAceptaTerminos] = useState(false);
 
@@ -53,38 +63,26 @@ export default function FormularioReserva({ usuario, isAuthenticated, onExito, o
     const hoy = new Date();
     const min = new Date(hoy.getTime() + 24 * 60 * 60 * 1000);
     const max = new Date(hoy.getTime() + 30 * 24 * 60 * 60 * 1000);
-    return {
-      fechaMinima: min.toISOString().split('T')[0],
-      fechaMaxima: max.toISOString().split('T')[0],
-    };
+    return { fechaMinima: min.toISOString().split('T')[0], fechaMaxima: max.toISOString().split('T')[0] };
   }, []);
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
-    if (!aceptaTerminos) {
-      setError('Debes aceptar los términos y políticas para continuar.');
-      return;
-    }
+    if (!aceptaTerminos) return setError('Debes aceptar los términos y políticas para continuar.');
 
     setEnviando(true);
     setError(null);
 
     try {
       await reservaService.crear({
-        nombre,
-        email,
-        telefono,
-        fecha,
-        hora,
-        personas,
-        notas: notas || undefined,
-        esEventoPrivado,
+        nombre, email, telefono, fecha, hora, personas,
+        notas: notas || undefined, esEventoPrivado,
         tipoEvento: esEventoPrivado ? tipoEvento : undefined,
-        // @ts-expect-error: metodoPago se envía al backend aunque no esté en el tipo base de TS
+        // @ts-expect-error: metodoPago se envía al backend
         metodoPago,
       });
-      toast.success('Reserva confirmada');
-      onExito({ fecha, hora, personas, metodoPago });
+      toast.success('Reserva registrada');
+      onExito({ fecha, hora, personas, metodoPago, nombre, monto: 50 });
     } catch (err) {
       const axiosError = err as AxiosErrorResponse;
       setError(axiosError.response?.data?.error || 'Error al crear la reserva');
@@ -99,7 +97,6 @@ export default function FormularioReserva({ usuario, isAuthenticated, onExito, o
       <div className="flex items-center justify-between mb-8 relative">
         <div className="absolute left-0 top-1/2 -translate-y-1/2 w-full h-1 bg-marron/10 rounded-full z-0"></div>
         <div className="absolute left-0 top-1/2 -translate-y-1/2 h-1 bg-rojo rounded-full z-0 transition-all duration-500" style={{ width: `${((paso - 1) / 2) * 100}%` }}></div>
-
         {[1, 2, 3].map((num) => (
           <div key={num} className="relative z-10 flex flex-col items-center gap-2">
             <div className={`w-10 h-10 rounded-full flex items-center justify-center font-bold text-sm transition-colors duration-300 ${paso >= num ? 'bg-rojo text-crema shadow-lg' : 'bg-white text-marron/40 border-2 border-marron/10'}`}>
@@ -175,9 +172,7 @@ export default function FormularioReserva({ usuario, isAuthenticated, onExito, o
               <h2 className="text-2xl font-serif font-bold text-marron-oscuro border-b border-marron/10 pb-3">Confirma y Paga</h2>
 
               <div className="bg-white rounded-xl p-4 border border-marron/10 text-sm">
-                <p className="font-bold text-marron-oscuro mb-2 flex items-center gap-2">
-                  <CheckCircle2 className="w-4 h-4 text-green-600" /> Resumen:
-                </p>
+                <p className="font-bold text-marron-oscuro mb-2 flex items-center gap-2"><CheckCircle2 className="w-4 h-4 text-green-600" /> Resumen:</p>
                 <ul className="space-y-1 text-marron/70 pl-6">
                   <li><strong>Cliente:</strong> {nombre}</li>
                   <li><strong>Fecha:</strong> {new Date(fecha + 'T12:00:00').toLocaleDateString('es-PE')} a las {hora}</li>
@@ -215,11 +210,7 @@ export default function FormularioReserva({ usuario, isAuthenticated, onExito, o
 
               <div className="pt-4 flex flex-col-reverse sm:flex-row justify-between items-center gap-3">
                 <Button type="button" variant="outline" onClick={() => setPaso(2)} className="w-full sm:w-auto" iconoIzquierda={<ArrowLeft className="w-4 h-4" />}>Atrás</Button>
-                {!isAuthenticated ? (
-                  <Button type="button" onClick={onIrALogin} className="w-full sm:w-auto bg-marron-oscuro hover:bg-rojo text-crema">Iniciar Sesión para Confirmar</Button>
-                ) : (
-                  <Button type="submit" disabled={enviando} isLoading={enviando} className="w-full sm:w-auto bg-rojo hover:bg-rojo-oscuro px-8">Confirmar Reserva</Button>
-                )}
+                <Button type="submit" disabled={enviando} isLoading={enviando} className="w-full sm:w-auto bg-rojo hover:bg-rojo-oscuro px-8">Confirmar Reserva</Button>
               </div>
             </motion.div>
           )}

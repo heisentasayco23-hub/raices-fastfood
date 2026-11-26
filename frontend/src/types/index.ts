@@ -6,6 +6,7 @@ export interface Usuario {
   nombre: string;
   email: string;
   telefono?: string;
+  dni?: string;
   rol: Rol;
   activo: boolean;
   fechaRegistro: string;

@@ -15,6 +15,7 @@ interface AuthState {
     nombre: string;
     email: string;
     telefono: string;
+    dni: string; // <-- Agregado
     password: string;
   }) => Promise<boolean>;
   logout: () => void;
@@ -22,7 +23,6 @@ interface AuthState {
   limpiarError: () => void;
 }
 
-// Interfaz para errores de axios
 interface AxiosErrorResponse {
   response?: {
     data?: {
@@ -44,10 +44,7 @@ export const useAuthStore = create<AuthState>()(
         set({ cargando: true, error: null });
         try {
           const response = await authService.login({ email, password });
-
-          // Guardar token en localStorage para el interceptor de axios
           localStorage.setItem('raices-token', response.token);
-
           set({
             usuario: response.usuario,
             token: response.token,
@@ -55,19 +52,11 @@ export const useAuthStore = create<AuthState>()(
             cargando: false,
             error: null,
           });
-
           return true;
         } catch (error) {
           const err = error as AxiosErrorResponse;
-          const mensaje =
-            err.response?.data?.error || 'Error al iniciar sesión';
-          set({
-            cargando: false,
-            error: mensaje,
-            usuario: null,
-            token: null,
-            isAuthenticated: false,
-          });
+          const mensaje = err.response?.data?.error || 'Error al iniciar sesión';
+          set({ cargando: false, error: mensaje, usuario: null, token: null, isAuthenticated: false });
           return false;
         }
       },
@@ -76,9 +65,7 @@ export const useAuthStore = create<AuthState>()(
         set({ cargando: true, error: null });
         try {
           const response = await authService.registro(datos);
-
           localStorage.setItem('raices-token', response.token);
-
           set({
             usuario: response.usuario,
             token: response.token,
@@ -86,31 +73,18 @@ export const useAuthStore = create<AuthState>()(
             cargando: false,
             error: null,
           });
-
           return true;
         } catch (error) {
           const err = error as AxiosErrorResponse;
-          const mensaje =
-            err.response?.data?.error || 'Error al crear la cuenta';
-          set({
-            cargando: false,
-            error: mensaje,
-            usuario: null,
-            token: null,
-            isAuthenticated: false,
-          });
+          const mensaje = err.response?.data?.error || 'Error al crear la cuenta';
+          set({ cargando: false, error: mensaje, usuario: null, token: null, isAuthenticated: false });
           return false;
         }
       },
 
       logout: () => {
         localStorage.removeItem('raices-token');
-        set({
-          usuario: null,
-          token: null,
-          isAuthenticated: false,
-          error: null,
-        });
+        set({ usuario: null, token: null, isAuthenticated: false, error: null });
       },
 
       actualizarPerfil: async () => {
@@ -118,7 +92,6 @@ export const useAuthStore = create<AuthState>()(
           const usuarioActualizado = await authService.obtenerPerfil();
           set({ usuario: usuarioActualizado });
         } catch {
-          // Si falla, probablemente el token expiró
           get().logout();
         }
       },

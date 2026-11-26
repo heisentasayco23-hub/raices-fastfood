@@ -51,13 +51,22 @@ export const crearPedidoSchema = z.object({
     message: 'Tipo de pedido inválido',
   }),
   items: z.array(itemPedidoSchema).min(1, 'El pedido debe tener al menos 1 producto'),
+
+  nombreCliente: z.string().min(2, 'El nombre es obligatorio'),
+  telefonoContacto: z.string().min(6, 'El teléfono es obligatorio'),
+
   direccion: z.string().optional(),
   referencia: z.string().optional(),
   mesa: z.string().optional(),
   notas: z.string().optional(),
+
   metodoPago: z.enum(['efectivo', 'yape', 'transferencia'], {
     message: 'Método de pago inválido',
   }),
+  tipoComprobante: z.enum(['boleta', 'factura']).default('boleta'),
+  ruc: z.string().optional(),
+  razonSocial: z.string().optional(),
+
   codigoPromo: z.string().optional(),
 });
 

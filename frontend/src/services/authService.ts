@@ -9,6 +9,7 @@ interface RegistroData {
   nombre: string;
   email: string;
   telefono: string;
+  dni: string; // <-- Agregado
   password: string;
 }
 

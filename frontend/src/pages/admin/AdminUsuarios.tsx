@@ -1,19 +1,6 @@
 import { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
-import {
-  Users,
-  RefreshCw,
-  Search,
-  User as UserIcon,
-  Mail,
-  Phone,
-  Calendar,
-  ShoppingBag,
-  CalendarCheck,
-  ShieldCheck,
-  UserX,
-  UserCheck,
-} from 'lucide-react';
+import { Users, RefreshCw, Search, Mail, Phone, Calendar, ShoppingBag, CalendarCheck, ShieldCheck, UserX, UserCheck } from 'lucide-react';
 import toast from 'react-hot-toast';
 import Card from '../../components/ui/Card';
 import Button from '../../components/ui/Button';

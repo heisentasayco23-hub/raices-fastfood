@@ -6,6 +6,7 @@ import { z } from 'zod';
 export const actualizarPerfilSchema = z.object({
   nombre: z.string().min(2, 'Nombre muy corto').max(100).optional(),
   telefono: z.string().min(6).max(20).optional(),
+  dni: z.string().length(8, 'El DNI debe tener 8 dígitos').optional(),
   fechaNacimiento: z.string().datetime().optional().nullable(),
 });
 
@@ -33,6 +34,7 @@ export const UsuarioService = {
         nombre: true,
         email: true,
         telefono: true,
+        dni: true, // <-- Agregado
         rol: true,
         activo: true,
         emailVerificado: true,
@@ -63,6 +65,7 @@ export const UsuarioService = {
       data: {
         ...(data.nombre && { nombre: data.nombre }),
         ...(data.telefono && { telefono: data.telefono }),
+        ...(data.dni && { dni: data.dni }), // <-- Agregado
         ...(data.fechaNacimiento !== undefined && {
           fechaNacimiento: data.fechaNacimiento
             ? new Date(data.fechaNacimiento)
@@ -74,6 +77,7 @@ export const UsuarioService = {
         nombre: true,
         email: true,
         telefono: true,
+        dni: true, // <-- Agregado
         fechaNacimiento: true,
       },
     });
@@ -91,7 +95,7 @@ export const UsuarioService = {
 
     if (!usuario) throw new Error('Usuario no encontrado');
 
-    const valida = await bcrypt.compare(data.passwordActual, usuario.password);
+    const valida = await bcrypt.compare(data.passwordActual, usuario.password!);
     if (!valida) throw new Error('Contraseña actual incorrecta');
 
     const hash = await bcrypt.hash(data.passwordNueva, 10);

@@ -70,7 +70,6 @@ export default function Reservas() {
           usuario={usuario}
           isAuthenticated={isAuthenticated}
           onExito={handleExito}
-          onIrALogin={() => navigate('/login', { state: { from: '/reservas' } })}
         />
       </section>
     </div>

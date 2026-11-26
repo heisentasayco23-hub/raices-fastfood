@@ -9,11 +9,23 @@ interface ItemPedido {
 interface CrearPedidoData {
   tipo: 'delivery' | 'llevar' | 'mesa';
   items: ItemPedido[];
+
+  // Datos de contacto (Obligatorios para invitados)
+  nombreCliente: string;
+  telefonoContacto: string;
+
+  // Condicionales
   direccion?: string;
   referencia?: string;
   mesa?: string;
   notas?: string;
+
+  // Pago y Facturación
   metodoPago: 'efectivo' | 'yape' | 'transferencia';
+  tipoComprobante: 'boleta' | 'factura';
+  ruc?: string;
+  razonSocial?: string;
+
   codigoPromo?: string;
 }
 

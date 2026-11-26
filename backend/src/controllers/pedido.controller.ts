@@ -1,14 +1,27 @@
 import type { Request, Response } from 'express';
 import { PedidoService } from '../services/pedido.service.js';
 import { crearPedidoSchema } from '../utils/validators.js';
+// CORRECCIÓN: Se importa 'verificarToken' que es el nombre real de la función
+import { verificarToken } from '../utils/jwt.js';
 
 export class PedidoController {
-  /**
-   * POST /api/pedidos
-   */
   static async crear(req: Request, res: Response) {
     try {
-      const usuarioId = (req as any).usuarioId;
+      // Verificar si viene token (opcional)
+      let usuarioId: string | undefined = undefined;
+      const authHeader = req.headers.authorization;
+
+      if (authHeader && authHeader.startsWith('Bearer ')) {
+        try {
+          const token = authHeader.split(' ')[1];
+          // CORRECCIÓN: Se llama a verificarToken
+          const payload = verificarToken(token);
+          usuarioId = payload.id;
+        } catch {
+          // Token inválido o expirado, se procesa como invitado
+        }
+      }
+
       const data = crearPedidoSchema.parse(req.body);
 
       const pedido = await PedidoService.crear({
@@ -27,14 +40,10 @@ export class PedidoController {
           detalles: error.errors,
         });
       }
-
       res.status(400).json({ error: error.message });
     }
   }
 
-  /**
-   * GET /api/pedidos
-   */
   static async listarMisPedidos(req: Request, res: Response) {
     try {
       const usuarioId = (req as any).usuarioId;
@@ -45,9 +54,6 @@ export class PedidoController {
     }
   }
 
-  /**
-   * GET /api/pedidos/:id
-   */
   static async obtenerPorId(req: Request, res: Response) {
     try {
       const id = String(req.params.id);
